@@ -1,5 +1,7 @@
 # Mars Space Vision
 
+[![Mars planner checks](https://github.com/Mert3ren/Mars-Space-Vision/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Mert3ren/Mars-Space-Vision/actions/workflows/checks.yml)
+
 **NASA Space Apps Challenge 2026 · Istanbul** &nbsp; / &nbsp; Interplanetary Survival Guide · Martian Map
 
 How much time can an astronaut spend at Yellowknife Bay and still return to base with enough battery and oxygen? This browser-based simulator compares routes across Gale Crater using NASA/JPL imagery, USGS elevation data and Curiosity waypoints.
@@ -54,6 +56,8 @@ flowchart TD
 - **Visualization** · [Leaflet](src/TerrainMap.tsx) and [the 3D terrain view](src/ReliefMap.tsx) share local terrain data. The 3D view requires WebGL 2.
 
 ### Reproduce the results
+
+[GitHub Actions](.github/workflows/checks.yml) runs these checks on relevant pushes to `main`. [View the latest results](https://github.com/Mert3ren/Mars-Space-Vision/actions/workflows/checks.yml).
 
 ```sh
 npm test

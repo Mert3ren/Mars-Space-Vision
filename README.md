@@ -1,17 +1,67 @@
 # Mars Space Vision
 
-An educational Marswalk planner for NASA Space Apps Challenge 2026. Plan a simulated round trip between Bradbury Landing and Yellowknife Bay in Gale Crater using real orbital and rover mission products.
+**NASA Space Apps Challenge 2026 · Istanbul** &nbsp; / &nbsp; Interplanetary Survival Guide · Martian Map
+
+How much time can an astronaut spend at Yellowknife Bay and still return to base with enough battery and oxygen? This browser-based simulator compares routes across Gale Crater using NASA/JPL imagery, USGS elevation data and Curiosity waypoints.
+
+[Run locally](#run-locally) · [Explore the demo](#demo) · [How the planner works](#how-the-planner-works) · [Veri kaynakları ve mimari 🇹🇷](SISTEM_MIMARISI.md)
+
+![Simulated outbound routes from Bradbury Landing to Yellowknife Bay. Round trips including fieldwork take 46 minutes direct, 54 via Station 1 and 60 via Station 2.](docs/gale-routes.svg)
+
+*The map shows outbound paths. The figures include the separately planned return leg and 15 minutes of fieldwork. Contours use the [USGS Gale elevation model](#scientific-data) sampled every 10 m.*
+
+## Try a 40-minute delay
+
+Select **Bradbury–Yellowknife → Route A → Balanced**. Keep the starting levels at 48% and the minimum return reserve at 20%. In **Return reserve**, select **Simulate 40 min delay**.
+
+| Simulated round trip | Total time | Battery at base | Time above or below the reserve threshold |
+| --- | ---: | ---: | ---: |
+| 934 m, normal schedule | 46 min | 29.5% | +24 min |
+| Same route, 40 min delay | 86 min | 13.5% | −16 min |
+
+Even cancelling the entire 15-minute stop leaves this delayed trip just below the battery threshold. The planner flags the shortfall so you can revise the plan. These are educational estimates based on simulated consumption rates.
 
 ## Run locally
 
-Node.js 20.19+ or 22.12+ is required. The original Mars rasters are not needed to run the application.
+Use **Node.js 24** for the app, tests and figure generator. The repository includes the processed terrain and imagery.
 
 ```sh
+git clone https://github.com/Mert3ren/Mars-Space-Vision.git
+cd Mars-Space-Vision
 npm ci
 npm run dev
 ```
 
-Open the local address printed by Vite. Run `npm test` to check the terrain and resource model, and `npm run build` to create the static `dist` directory. To run that directory offline, use `py -m http.server 8080 --bind 127.0.0.1 --directory dist` on Windows and open `http://127.0.0.1:8080/`. The built app uses relative URLs and can be hosted as a static website.
+Open the local URL printed by Vite. For an offline demo, run `npm run build` and serve the static files with `python -m http.server 8080 --bind 127.0.0.1 --directory dist`. On Windows you can use `py` in place of `python`. Open [localhost:8080](http://localhost:8080). The built application uses relative paths and local data.
+
+## How the planner works
+
+```mermaid
+flowchart TD
+  A["USGS elevation data"] --> C["Python preprocessing"]
+  B["NASA imagery and rover data"] --> C
+  C --> D["Local terrain grids and imagery"]
+  D --> E["Web Worker · route search"]
+  E --> F["Travel time and reserve model"]
+  D --> G["2D and 3D map views"]
+  F --> G
+  F --> H["Mission simulator"]
+```
+
+- **Routing** · [A* search](src/mission.ts) evaluates eight neighbors, blocks invalid corners and accounts for uphill, downhill and cross-slope travel. It computes each leg independently because reversing a step can change its cost.
+- **Route selection** · [The comparison module](src/galeRoutes.ts) filters out options that fall below the reserve threshold before recommending a route. [A worker](src/terrainWorker.ts) handles the grid calculations off the UI thread.
+- **Simulation** · [The EVA model](src/eva.ts) tracks movement and stops. [The reserve panel](src/ReturnReserve.tsx) shows how a delay affects the return budget.
+- **Visualization** · [Leaflet](src/TerrainMap.tsx) and [the 3D terrain view](src/ReliefMap.tsx) share local terrain data. The 3D view requires WebGL 2.
+
+### Reproduce the results
+
+```sh
+npm test
+npm run build
+node scripts/render-routes.mjs --check
+```
+
+[The Gale scenario test](tests/gale-demo.test.mjs) checks all three trip times and the change in recommendation after a delay. Run `node scripts/render-routes.mjs` to regenerate the figure from the same route planner and grid the app uses.
 
 ## Demo
 

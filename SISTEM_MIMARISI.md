@@ -6,7 +6,9 @@
 
 Astronot, Bradbury Landing yakınındaki temsili üsten Yellowknife Bay’e gidip bilim çalışması yaptıktan sonra üsse dönmeyi planlar. Panelde optik, eğim ve termal katmanları açabilir, haritada iki noktayı değiştirebilir ve gidiş/dönüş yükseklik profilini inceleyebilir. Bilim durağında üç maddelik bir saha kontrol listesi vardır. Durak süresi veya gecikme değiştiğinde dönüş marjı, batarya ve oksijen aynı anda güncellenir.
 
-Varsayılan senaryoda üretim verisiyle hesaplanan gidiş-dönüş **934 m**, süre **43 dk**, rezerv marjı **+27 dk**. `Simulate 40 min delay` ile görev **83 dk** sürer, batarya yaklaşık **%15** ile **%20** rezerv eşiğinin altına iner ve marj **−13 dk** olur. Bu değerler kaynak simülasyonuna aittir.
+Bradbury–Yellowknife bölgesinde A rotası, Balanced seçimi ve 15 dakikalık durakla gidiş dönüş **934 m**, toplam süre yaklaşık **46 dk**, rezerv marjı **+24 dk**. `Simulate 40 min delay` seçilince süre **86 dk** olur. Dönüşte pil yaklaşık **%13,5** seviyesine iner ve %20 rezerv sınırına göre marj **−16 dk** olur. Bunlar eğitim amaçlı simülasyon sonuçlarıdır.
+
+Önceki sabit hız hesabı 43 dakika veriyordu. [Güncel model](src/mission.ts) çıkış, iniş ve yan eğime göre süreyi her adımda yeniden hesaplıyor. [Üç rotayı karşılaştıran görsel](docs/gale-routes.svg) ve [örnek senaryo testi](tests/gale-demo.test.mjs) bu hesabı kullanıyor.
 
 ## 2. Mimari
 
@@ -31,13 +33,13 @@ NASA JPL **Mars Trek**, challenge’ın Resources listesinde yer alan ve uygulam
 
 ## 4. Hesaplama sözleşmesi
 
-**Rota.** 8-komşulu A* araması. Karşılıklı adım maliyeti `yatay metre × (1 + 3 × (adım eğimi / 18°)²)`. Yatay düz mesafe sezgiseldir. Merkezi farklarla hesaplanan hücre eğimi ve komşular arası adım eğimi için 18° demo eşiği geçerlidir. Eksik hücreler ve eğimi belirsiz sınır hücreleri kapalıdır. İki bitişik hücre de geçilir durumdaysa çapraz geçiş yapılabilir. Simetrik modelde dönüş rotası gidişin tersidir. Alan dışı, geçilemeyen hücre, aynı hücre ve bağlantısız rota durumları ayrı ayrı ele alınır.
+**Rota.** A* algoritması sekiz komşuyu tarar. Eksik verili hücreleri ve geçilemeyen iki hücrenin arasından çapraz geçişi engeller. Varsayılan model en fazla 18° çıkış, 12° iniş ve 10° yan eğime izin verir. Kullanıcının seçtiği daha düşük eğim sınırı da geçerlidir. Adım maliyeti, eğime göre düzeltilmiş yürüyüş süresini ve seçilen rota önceliğinin eğim cezasını içerir. İniş ve çıkış maliyetleri farklı olduğundan algoritma dönüş yolunu ayrıca hesaplar.
 
-**Kaynaklar.** Başlangıç kapasitesi oksijen ve batarya için %48. Oksijen saatte 18, batarya 24 yüzde puanı tüketir, rezerv eşiği %20. Yürüme hızı 2 km/sa ve varsayılan bilim durağı 15 dk. Görev süresi gidiş, dönüş, durak ve gecikmenin toplamıdır. Rezerv marjı, iki kaynağın en kısıtlayıcı olanının eşik süresinden görev süresinin çıkarılmasıyla bulunur. Eğitim amaçlı prototip. Küçük engeller, zemine tutunma ve gerçek yaşam destek koşulları modele dahil değildir.
+**Kaynaklar.** Başlangıç kapasitesi oksijen ve batarya için %48. Oksijen saatte 18, batarya 24 yüzde puanı tüketir, rezerv eşiği %20. Düz zemindeki yürüme hızı 2 km/sa ve varsayılan bilim durağı 15 dk. Görev süresi gidiş, dönüş, durak ve gecikmenin toplamıdır. Rezerv marjı, iki kaynağın en kısıtlayıcı olanının eşik süresinden görev süresinin çıkarılmasıyla bulunur. Eğitim amaçlı prototip. Küçük engeller, zemine tutunma ve gerçek yaşam destek koşulları modele dahil değildir.
 
 ## 5. Doğrulama, demo ve teslim
 
 - `npm test` düz grid mesafesi, geçersiz hücre, köşeden geçiş yasağı, dik geçiş ve gerçek Gale rotasında gecikmeyi doğrular. `npm run build` TypeScript kontrolü ve statik üretim derlemesidir.
-- Jüri demosu 0–5 sn Gale görevi, 5–12 sn optik/eğim ve **Mars Trek** termal katmanı, 12–20 sn bilim durağı ve +27 dk, 20–26 sn 40 dk gecikmeyle −13 dk, 26–30 sn gecikmeyi kaldır. İngilizce anlatımda veri kaynaklarını harita üzerinde göster.
+- Jüri demosu 0–5 sn Gale görevi, 5–12 sn optik/eğim ve **Mars Trek** termal katmanı, 12–20 sn bilim durağı ve +24 dk, 20–26 sn 40 dk gecikmeyle −16 dk, 26–30 sn gecikmeyi kaldır. İngilizce anlatımda veri kaynaklarını harita üzerinde göster.
 - Teslim alanlarına çalışan demo, kaynakların ürün içindeki rolü, repo, varsa lisans seçimi ve doğru AI kullanım beyanı eklenir. Codex, mimari planlama ve uygulama geliştirmeye katkı sağladı. Uygulama çalışma anında bir AI servisi çağırmaz. [2026 katılımcı koşulları](https://www.spaceappschallenge.org/legal/) · [Kaynak ve demo açıklaması](https://github.com/nasa/spaceapps/discussions/1947)
 - Tek katılımcı, yerel etkinlik. Genel portal kapanışı 15 Kasım 2026 yerel saatle 23.59. Daha erken yerel jüri veya teslim saati için yerel organizatör takvimi esas alınır. [2026 etkinlik takvimi](https://www.spaceappschallenge.org/2026/)
